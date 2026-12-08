@@ -9,6 +9,11 @@ from app.services.payments.mock_provider import MockPaymentProvider
 @lru_cache(maxsize=1)
 def get_payment_provider() -> PaymentProvider:
     if settings.payment_provider == "mock":
+        if settings.environment == "production":
+            raise RuntimeError(
+                "Mock payments are not allowed in production."
+            )
+
         return MockPaymentProvider()
 
     if settings.payment_provider == "paystack":
